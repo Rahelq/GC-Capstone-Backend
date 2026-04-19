@@ -1,0 +1,537 @@
+{
+  "info": {
+    "_postman_id": "bb4f7fd9-4322-4df8-8fa7-3f4255f2d398",
+    "name": "StartupConnect Backend - Trust, Audit, and Enforcement",
+    "description": "NDA acceptance, sensitive access lifecycle, access-event logging, admin verification-tier updates, audit logs, and user enforcement actions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Trust - Investor or Mentor",
+      "item": [
+        {
+          "name": "Accept NDA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{requesterToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startupUserId\": {{startupUserId}},\n  \"ndaVersion\": \"v1.0\",\n  \"documentScope\": \"sensitive_documents\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/nda/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "nda",
+                "accept"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Sensitive Access Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{requesterToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startupUserId\": {{startupUserId}},\n  \"documentType\": \"pitch_deck\",\n  \"purpose\": \"Investment due diligence\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/access-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "access-requests"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data?.request?.id) pm.collectionVariables.set('accessRequestId', data.request.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Access Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{requesterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/access-requests/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "access-requests",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Log Access Event - View",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{requesterToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": {{accessRequestId}},\n  \"action\": \"view\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/access-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "access-events"
+              ]
+            },
+            "description": "Only works after startup has approved the request."
+          }
+        },
+        {
+          "name": "Log Access Event - Download",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{requesterToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": {{accessRequestId}},\n  \"action\": \"download\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/access-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "access-events"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trust - Startup Review",
+      "item": [
+        {
+          "name": "Get Incoming Access Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{startupToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/startup/access-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "startup",
+                "access-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve Access Request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{startupToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approve\",\n  \"reviewNote\": \"Approved after NDA and verification review\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/startup/access-requests/{{accessRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "startup",
+                "access-requests",
+                "{{accessRequestId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject Access Request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{startupToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"reject\",\n  \"reviewNote\": \"Rejected due to insufficient context\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/trust/startup/access-requests/{{accessRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "trust",
+                "startup",
+                "access-requests",
+                "{{accessRequestId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Verification, Audit, Enforcement",
+      "item": [
+        {
+          "name": "Update Verification Tier",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tier\": \"full_verified\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/verification-tier/{{requesterUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "verification-tier",
+                "{{requesterUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Access Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit/access?limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit",
+                "access"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Warn User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Unrelated promotional behavior\",\n  \"channel\": \"both\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/enforcement/warn/{{targetUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "enforcement",
+                "warn",
+                "{{targetUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Block User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Repeated policy violations\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/enforcement/block/{{targetUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "enforcement",
+                "block",
+                "{{targetUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unblock User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Issue resolved after review\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/enforcement/unblock/{{targetUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "enforcement",
+                "unblock",
+                "{{targetUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record Content Removal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Policy violation\",\n  \"contentType\": \"post\",\n  \"contentId\": \"post_123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/enforcement/content-remove/{{targetUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "enforcement",
+                "content-remove",
+                "{{targetUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Enforcement Actions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/enforcement/actions?limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "enforcement",
+                "actions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "startupToken",
+      "value": ""
+    },
+    {
+      "key": "requesterToken",
+      "value": ""
+    },
+    {
+      "key": "startupUserId",
+      "value": "1"
+    },
+    {
+      "key": "requesterUserId",
+      "value": "2"
+    },
+    {
+      "key": "targetUserId",
+      "value": "2"
+    },
+    {
+      "key": "accessRequestId",
+      "value": "1"
+    }
+  ]
+}

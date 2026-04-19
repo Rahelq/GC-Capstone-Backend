@@ -1,0 +1,761 @@
+{
+  "info": {
+    "_postman_id": "f2e44371-f458-4c66-8de5-6e7f2f02ad5a",
+    "name": "StartupConnect Backend - Auth, Onboarding, and Profile",
+    "description": "Covers registration/login for startup-investor-mentor-admin, startup onboarding, investor document upload, profile APIs, and admin pending approval flow.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Register and Login",
+      "item": [
+        {
+          "name": "Register Startup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"startup\",\n  \"profile\": {\n    \"account\": {\n      \"fullName\": \"{{startupName}}\",\n      \"workEmail\": \"{{startupEmail}}\",\n      \"phone\": \"{{startupPhone}}\",\n      \"preferredLanguage\": \"English\",\n      \"password\": \"{{commonPassword}}\",\n      \"confirmPassword\": \"{{commonPassword}}\"\n    },\n    \"company\": {\n      \"startupName\": \"{{startupCompany}}\",\n      \"sector\": \"FinTech\",\n      \"startupStage\": \"MVP\",\n      \"startupType\": \"Private Limited\",\n      \"tagline\": \"Digital financial access\",\n      \"yearFounded\": 2024,\n      \"region\": \"Addis Ababa\",\n      \"city\": \"Addis Ababa\",\n      \"teamMembers\": 7,\n      \"founderRole\": \"CEO\",\n      \"website\": \"https://example-startup.et\",\n      \"socialLinks\": [\"https://linkedin.com/company/example-startup\"],\n      \"shortDescription\": \"SME payment rails\",\n      \"fundingGoal\": 250000\n    },\n    \"acknowledgements\": {\n      \"acceptTerms\": true,\n      \"acceptPrivacy\": true\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Startup registration created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data?.user?.id) pm.collectionVariables.set('startupUserId', data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Investor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"investor\",\n  \"profile\": {\n    \"account\": {\n      \"fullName\": \"{{investorName}}\",\n      \"workEmail\": \"{{investorEmail}}\",\n      \"phone\": \"{{investorPhone}}\",\n      \"preferredLanguage\": \"English\",\n      \"password\": \"{{commonPassword}}\",\n      \"confirmPassword\": \"{{commonPassword}}\"\n    },\n    \"company\": {\n      \"companyName\": \"{{investorCompany}}\",\n      \"investmentRange\": \"100000-500000 USD\",\n      \"interests\": \"FinTech, AgriTech\",\n      \"preferredStartupStage\": \"Seed\",\n      \"location\": \"Addis Ababa\",\n      \"locationPreference\": \"Addis Ababa and regional cities\",\n      \"websiteOrLinkedin\": \"https://linkedin.com/in/example-investor\",\n      \"professionalBio\": \"I invest in scalable technology startups.\",\n      \"investorType\": \"angel\"\n    },\n    \"documents\": {\n      \"personalVerificationDocuments\": [\"passport-ref\"],\n      \"institutionalVerificationDocuments\": [\"trade-license-ref\"]\n    },\n    \"acknowledgements\": {\n      \"acceptTerms\": true,\n      \"acceptPrivacy\": true\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Investor registration created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data?.user?.id) pm.collectionVariables.set('investorUserId', data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Mentor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"mentor\",\n  \"profile\": {\n    \"account\": {\n      \"fullName\": \"{{mentorName}}\",\n      \"workEmail\": \"{{mentorEmail}}\",\n      \"phone\": \"{{mentorPhone}}\",\n      \"preferredLanguage\": \"English\",\n      \"password\": \"{{commonPassword}}\",\n      \"confirmPassword\": \"{{commonPassword}}\"\n    },\n    \"company\": {\n      \"expertise\": \"Product Strategy\",\n      \"experienceYears\": 6,\n      \"specializationTags\": [\"MVP\", \"Go-to-Market\"],\n      \"availability\": \"Weekdays 18:00-20:00 EAT\"\n    },\n    \"documents\": {\n      \"mentorCv\": \"mentor-cv-ref\",\n      \"mentorCertificate\": \"mentor-certificate-ref\"\n    },\n    \"acknowledgements\": {\n      \"acceptTerms\": true,\n      \"acceptPrivacy\": true\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mentor registration created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data?.user?.id) pm.collectionVariables.set('mentorUserId', data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Startup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{startupEmail}}\",\n  \"password\": \"{{commonPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data?.token) pm.collectionVariables.set('startupToken', data.token);",
+                  "}",
+                  "pm.test('Startup login returns 200 or 403', function () {",
+                  "  pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Investor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{investorEmail}}\",\n  \"password\": \"{{commonPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data?.token) pm.collectionVariables.set('investorToken', data.token);",
+                  "}",
+                  "pm.test('Investor login returns 200 or 403', function () {",
+                  "  pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Mentor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{mentorEmail}}\",\n  \"password\": \"{{commonPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data?.token) pm.collectionVariables.set('mentorToken', data.token);",
+                  "}",
+                  "pm.test('Mentor login returns 200 or 403', function () {",
+                  "  pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data?.token) pm.collectionVariables.set('adminToken', data.token);",
+                  "}",
+                  "pm.test('Admin login expected 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Startup Onboarding",
+      "item": [
+        {
+          "name": "Get Startup Onboarding Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{startupToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/startup-onboarding/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "startup-onboarding",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Startup Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{startupToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "documentType",
+                  "value": "founder_identity",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/startup-onboarding/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "startup-onboarding",
+                "documents"
+              ]
+            },
+            "description": "Requires Cloudinary env setup and a selected local file."
+          }
+        },
+        {
+          "name": "Submit Startup For Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{startupToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acknowledgements\": {\n    \"acceptTerms\": true,\n    \"acceptPrivacy\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/startup-onboarding/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "startup-onboarding",
+                "submit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Investor Onboarding",
+      "item": [
+        {
+          "name": "Upload Investor Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "documentType",
+                  "value": "passport",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/investor-onboarding/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "investor-onboarding",
+                "documents"
+              ]
+            },
+            "description": "Currently this endpoint is public in route config; add auth middleware if you want it protected."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile APIs (Investor and Mentor)",
+      "item": [
+        {
+          "name": "Get Investor Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{investorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Investor Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{investorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Copilot Capital\",\n  \"investmentRange\": \"100,000-500,000 ETB\",\n  \"interests\": [\"AgriTech\", \"HealthTech\"],\n  \"location\": \"Addis Ababa\",\n  \"investorType\": \"vc\",\n  \"verificationDocuments\": [\"kyc-document\", \"license-document\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Mentor Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mentorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Mentor Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mentorToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expertise\": \"Startup growth, fundraising, and pitch coaching\",\n  \"experienceYears\": 10,\n  \"specializationTags\": [\"Fundraising\", \"Pitch decks\"],\n  \"availability\": \"Weekdays after 6pm\",\n  \"supportingDocuments\": [\"mentor-cv\", \"mentor-cert\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profile",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Pending Review",
+      "item": [
+        {
+          "name": "Get Pending Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pending"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pending User Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/pending/{{pendingUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pending",
+                "{{pendingUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/approve/{{pendingUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "approve",
+                "{{pendingUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reject/{{pendingUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "reject",
+                "{{pendingUserId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "commonPassword",
+      "value": "StrongPass@123"
+    },
+    {
+      "key": "startupName",
+      "value": "Startup Owner One"
+    },
+    {
+      "key": "startupEmail",
+      "value": "startup1@example.com"
+    },
+    {
+      "key": "startupPhone",
+      "value": "+251911000111"
+    },
+    {
+      "key": "startupCompany",
+      "value": "Abyssinia Labs"
+    },
+    {
+      "key": "investorName",
+      "value": "Investor One"
+    },
+    {
+      "key": "investorEmail",
+      "value": "investor1@example.com"
+    },
+    {
+      "key": "investorPhone",
+      "value": "+251922000222"
+    },
+    {
+      "key": "investorCompany",
+      "value": "Blue Nile Capital"
+    },
+    {
+      "key": "mentorName",
+      "value": "Mentor One"
+    },
+    {
+      "key": "mentorEmail",
+      "value": "mentor1@example.com"
+    },
+    {
+      "key": "mentorPhone",
+      "value": "+251933000333"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@123"
+    },
+    {
+      "key": "startupToken",
+      "value": ""
+    },
+    {
+      "key": "investorToken",
+      "value": ""
+    },
+    {
+      "key": "mentorToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "startupUserId",
+      "value": ""
+    },
+    {
+      "key": "investorUserId",
+      "value": ""
+    },
+    {
+      "key": "mentorUserId",
+      "value": ""
+    },
+    {
+      "key": "pendingUserId",
+      "value": ""
+    }
+  ]
+}
